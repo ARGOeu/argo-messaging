@@ -1341,50 +1341,17 @@ func (store *MongoStoreWithOfficialDriver) InsertUser(ctx context.Context, uuid 
 	return err
 }
 
-// findUserByTokenWithFallback looks up a user by the hashed `token_v2` field
-// and, on miss, falls back to the legacy plaintext `token` field.
-//
-// TODO(token_v2 cutover): once all users have been migrated by the backfill
-// script, drop the fallback branch and query token_v2 only.
-func (store *MongoStoreWithOfficialDriver) findUserByTokenWithFallback(ctx context.Context, op, token string) ([]QUser, error) {
+// findUsersByToken looks up users by the hashed `token_v2` field.
+func (store *MongoStoreWithOfficialDriver) findUsersByToken(ctx context.Context, op, token string) ([]QUser, error) {
 
 	if token == "" {
 		return nil, DocNotFound{}
 	}
 
-	// Primary lookup: hashed token.
 	results, err := store.usersFindQueryProcessor.execute(ctx, bson.M{"token_v2": HashToken(token)})
 	if err != nil {
 		store.logErrorAndCrash(ctx, op, err)
 		return nil, err
-	}
-	if len(results) > 0 {
-		return results, nil
-	}
-
-	// Fallback lookup: legacy plaintext token. Backfill is handled
-	// out-of-band by tools/backfill_token_v2.js.
-	results, err = store.usersFindQueryProcessor.execute(ctx, bson.M{"token": token})
-	if err != nil {
-		store.logErrorAndCrash(ctx, op, err)
-		return nil, err
-	}
-
-	// Emit a marker whenever a request still authenticates via the legacy
-	// plaintext token. Monitoring this signal drives the token_v2 cutover:
-	// when it drops to zero the fallback branch and the plaintext `token`
-	// field can be removed.
-	if len(results) > 0 {
-		log.WithFields(
-			log.Fields{
-				"type":            "backend_log",
-				"trace_id":        tracectx.FromContext(ctx),
-				"op":              op,
-				"user_uuid":       results[0].UUID,
-				"backend_service": "mongo",
-				"backend_hosts":   store.Server,
-			},
-		).Warn("token_v2 miss, matched user via legacy plaintext token fallback")
 	}
 
 	return results, nil
@@ -1393,7 +1360,7 @@ func (store *MongoStoreWithOfficialDriver) findUserByTokenWithFallback(ctx conte
 // GetUserFromToken returns user information from a specific token.
 func (store *MongoStoreWithOfficialDriver) GetUserFromToken(ctx context.Context, token string) (QUser, error) {
 
-	results, err := store.findUserByTokenWithFallback(ctx, "GetUserFromToken", token)
+	results, err := store.findUsersByToken(ctx, "GetUserFromToken", token)
 	if err != nil {
 		return QUser{}, err
 	}
@@ -1526,7 +1493,7 @@ func (store *MongoStoreWithOfficialDriver) UsersCount(ctx context.Context, start
 // GetUserRoles returns the user's roles in the given project.
 func (store *MongoStoreWithOfficialDriver) GetUserRoles(ctx context.Context, projectUUID string, token string) ([]string, string) {
 
-	results, err := store.findUserByTokenWithFallback(ctx, "GetUserRoles", token)
+	results, err := store.findUsersByToken(ctx, "GetUserRoles", token)
 	if err != nil {
 		return []string{}, err.Error()
 	}

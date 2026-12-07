@@ -958,20 +958,20 @@ func (mk *MockStore) Initialize() {
 	// populate Users
 	qRole := []QProjectRoles{QProjectRoles{"argo_uuid", []string{"consumer", "publisher"}}}
 	qRoleB := []QProjectRoles{QProjectRoles{"argo_uuid2", []string{"consumer", "publisher"}}}
-	qUsr := QUser{0, "uuid0", qRole, "Test", "", "", "", "", "S3CR3T", HashToken("S3CR3T"), "Test@test.com", []string{}, "", "", created, modified, ""}
+	qUsr := QUser{0, "uuid0", qRole, "Test", "", "", "", "", HashToken("S3CR3T"), "Test@test.com", []string{}, "", "", created, modified, ""}
 
 	mk.UserList = append(mk.UserList, qUsr)
 
 	qRoleConsumerPub := []QProjectRoles{QProjectRoles{"argo_uuid", []string{"publisher", "consumer"}}}
 
-	mk.UserList = append(mk.UserList, QUser{1, "uuid1", qRole, "UserA", "FirstA", "LastA", "OrgA", "DescA", "S3CR3T1", HashToken("S3CR3T1"), "foo-email", []string{}, "", "", created, modified, ""})
-	mk.UserList = append(mk.UserList, QUser{2, "uuid2", qRole, "UserB", "", "", "", "", "S3CR3T2", HashToken("S3CR3T2"), "foo-email", []string{}, "", "", created, modified, "uuid1"})
-	mk.UserList = append(mk.UserList, QUser{3, "uuid3", qRoleConsumerPub, "UserX", "", "", "", "", "S3CR3T3", HashToken("S3CR3T3"), "foo-email", []string{}, "", "", created, modified, "uuid1"})
-	mk.UserList = append(mk.UserList, QUser{4, "uuid4", qRoleConsumerPub, "UserZ", "", "", "", "", "S3CR3T4", HashToken("S3CR3T4"), "foo-email", []string{}, "", "", created, modified, "uuid1"})
-	mk.UserList = append(mk.UserList, QUser{5, "same_uuid", qRoleConsumerPub, "UserSame1", "", "", "", "", "S3CR3T41", HashToken("S3CR3T41"), "foo-email", []string{}, "", "", created, modified, "uuid1"})
-	mk.UserList = append(mk.UserList, QUser{6, "same_uuid", qRoleConsumerPub, "UserSame2", "", "", "", "", "S3CR3T42", HashToken("S3CR3T42"), "foo-email", []string{}, "", "", created, modified, "uuid1"})
-	mk.UserList = append(mk.UserList, QUser{7, "uuid7", []QProjectRoles{}, "push_worker_0", "", "", "", "", "push_token", HashToken("push_token"), "foo-email", []string{"push_worker"}, "", "", created, modified, ""})
-	mk.UserList = append(mk.UserList, QUser{8, "uuid8", qRoleB, "UserZ", "", "", "", "", "S3CR3T1", HashToken("S3CR3T1"), "foo-email", []string{}, "", "", created, modified, ""})
+	mk.UserList = append(mk.UserList, QUser{1, "uuid1", qRole, "UserA", "FirstA", "LastA", "OrgA", "DescA", HashToken("S3CR3T1"), "foo-email", []string{}, "", "", created, modified, ""})
+	mk.UserList = append(mk.UserList, QUser{2, "uuid2", qRole, "UserB", "", "", "", "", HashToken("S3CR3T2"), "foo-email", []string{}, "", "", created, modified, "uuid1"})
+	mk.UserList = append(mk.UserList, QUser{3, "uuid3", qRoleConsumerPub, "UserX", "", "", "", "", HashToken("S3CR3T3"), "foo-email", []string{}, "", "", created, modified, "uuid1"})
+	mk.UserList = append(mk.UserList, QUser{4, "uuid4", qRoleConsumerPub, "UserZ", "", "", "", "", HashToken("S3CR3T4"), "foo-email", []string{}, "", "", created, modified, "uuid1"})
+	mk.UserList = append(mk.UserList, QUser{5, "same_uuid", qRoleConsumerPub, "UserSame1", "", "", "", "", HashToken("S3CR3T41"), "foo-email", []string{}, "", "", created, modified, "uuid1"})
+	mk.UserList = append(mk.UserList, QUser{6, "same_uuid", qRoleConsumerPub, "UserSame2", "", "", "", "", HashToken("S3CR3T42"), "foo-email", []string{}, "", "", created, modified, "uuid1"})
+	mk.UserList = append(mk.UserList, QUser{7, "uuid7", []QProjectRoles{}, "push_worker_0", "", "", "", "", HashToken("push_token"), "foo-email", []string{"push_worker"}, "", "", created, modified, ""})
+	mk.UserList = append(mk.UserList, QUser{8, "uuid8", qRoleB, "UserZ", "", "", "", "", HashToken("S3CR3T1"), "foo-email", []string{}, "", "", created, modified, ""})
 
 	qRole1 := QRole{"topics:list_all", []string{"admin", "reader", "publisher"}}
 	qRole2 := QRole{"topics:publish", []string{"admin", "publisher"}}
@@ -1094,12 +1094,8 @@ func (mk *MockStore) Clone() Store {
 	return mk
 }
 
-// findUserByTokenWithFallback matches a user by the hashed `TokenV2` field
-// and falls back to the legacy plaintext `Token` field.
-//
-// TODO(token_v2 cutover): remove the fallback after the backfill script has
-// migrated all users.
-func (mk *MockStore) findUserByTokenWithFallback(token string) (QUser, bool) {
+// findUserByToken matches a user by the hashed `TokenV2` field.
+func (mk *MockStore) findUserByToken(token string) (QUser, bool) {
 	if token == "" {
 		return QUser{}, false
 	}
@@ -1107,13 +1103,7 @@ func (mk *MockStore) findUserByTokenWithFallback(token string) (QUser, bool) {
 	hashed := HashToken(token)
 
 	for _, item := range mk.UserList {
-		if item.TokenV2 != "" && item.TokenV2 == hashed {
-			return item, true
-		}
-	}
-
-	for _, item := range mk.UserList {
-		if item.Token == token {
+		if item.TokenV2 == hashed {
 			return item, true
 		}
 	}
@@ -1123,7 +1113,7 @@ func (mk *MockStore) findUserByTokenWithFallback(token string) (QUser, bool) {
 
 // GetUserFromToken retrieves specific user info from a given token.
 func (mk *MockStore) GetUserFromToken(ctx context.Context, token string) (QUser, error) {
-	if user, ok := mk.findUserByTokenWithFallback(token); ok {
+	if user, ok := mk.findUserByToken(token); ok {
 		return user, nil
 	}
 	return QUser{}, errors.New("not found")
@@ -1145,7 +1135,7 @@ func (mk *MockStore) GetComponentUser(ctx context.Context, comp string, compProj
 
 // GetUserRoles returns the roles of a user in a project.
 func (mk *MockStore) GetUserRoles(ctx context.Context, projectUUID string, token string) ([]string, string) {
-	user, ok := mk.findUserByTokenWithFallback(token)
+	user, ok := mk.findUserByToken(token)
 	if !ok {
 		return []string{}, ""
 	}

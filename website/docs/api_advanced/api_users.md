@@ -7,6 +7,14 @@ sidebar_position: 2
 
 ARGO Messaging Service supports calls for creating and modifying users
 
+:::note
+User tokens are stored only as hashes and cannot be retrieved after they are issued.
+The plaintext `token` is returned only by the calls that generate it (user creation, project member creation,
+registration acceptance and the token refresh calls) and by the calls that are given the token as input
+(`users:byToken` and `users/profile`). Listing, viewing or updating users never returns it.
+If a token is lost, it must be refreshed.
+:::
+
 ## [GET] Manage Users - List all users
 
 This request lists all available users in the service using pagination
@@ -67,7 +75,6 @@ Success Response
         }
       ],
       "name": "Test",
-      "token": "S3CR3T",
       "email": "Test@test.com",
       "service_roles": [],
       "created_on": "2009-11-10T23:00:00Z",
@@ -98,7 +105,6 @@ Success Response
       "last_name": "LastA",
       "organization": "OrgA",
       "description": "DescA",
-      "token": "S3CR3T1",
       "email": "foo-email",
       "service_roles": [],
       "created_on": "2009-11-10T23:00:00Z",
@@ -125,7 +131,6 @@ Success Response
         }
       ],
       "name": "UserB",
-      "token": "S3CR3T2",
       "email": "foo-email",
       "service_roles": [],
       "created_on": "2009-11-10T23:00:00Z",
@@ -150,7 +155,6 @@ Success Response
         }
       ],
       "name": "UserX",
-      "token": "S3CR3T3",
       "email": "foo-email",
       "service_roles": [],
       "created_on": "2009-11-10T23:00:00Z",
@@ -176,7 +180,6 @@ Success Response
         }
       ],
       "name": "UserZ",
-      "token": "S3CR3T4",
       "email": "foo-email",
       "service_roles": [],
       "created_on": "2009-11-10T23:00:00Z",
@@ -222,7 +225,6 @@ Success Response
         }
       ],
       "name": "Test",
-      "token": "S3CR3T",
       "email": "Test@test.com",
       "service_roles": [],
       "created_on": "2009-11-10T23:00:00Z",
@@ -249,7 +251,6 @@ Success Response
         }
       ],
       "name": "UserA",
-      "token": "S3CR3T1",
       "email": "foo-email",
       "service_roles": [],
       "created_on": "2009-11-10T23:00:00Z",
@@ -301,7 +302,6 @@ Success Response
         }
       ],
       "name": "UserB",
-      "token": "S3CR3T2",
       "email": "foo-email",
       "service_roles": [],
       "created_on": "2009-11-10T23:00:00Z",
@@ -326,7 +326,6 @@ Success Response
         }
       ],
       "name": "UserX",
-      "token": "S3CR3T3",
       "email": "foo-email",
       "service_roles": [],
       "created_on": "2009-11-10T23:00:00Z",
@@ -352,7 +351,6 @@ Success Response
         }
       ],
       "name": "UserZ",
-      "token": "S3CR3T4",
       "email": "foo-email",
       "service_roles": [],
       "created_on": "2009-11-10T23:00:00Z",
@@ -398,7 +396,6 @@ Success Response
         }
       ],
       "name": "Test",
-      "token": "S3CR3T",
       "email": "Test@test.com",
       "service_roles": [],
       "created_on": "2009-11-10T23:00:00Z",
@@ -468,7 +465,6 @@ Success Response
   "last_name": "LastA",
   "organization": "OrgA",
   "description": "DescA",
-  "token": "S3CR3T1",
   "email": "foo-email",
   "service_roles": [],
   "created_on": "2009-11-10T23:00:00Z",
@@ -663,7 +659,6 @@ Success Response
   "last_name": "LastA",
   "organization": "OrgA",
   "description": "DescA",
-  "token": "S3CR3T1",
   "email": "foo-email",
   "service_roles": [],
   "created_on": "2009-11-10T23:00:00Z",
@@ -850,7 +845,6 @@ Success Response
     }
   ],
   "name": "CHANGED_NAME",
-  "token": "R4ND0MT0K3N",
   "email": "foo-email",
   "first_name": "fname-1",
   "last_name": "lname-1",
