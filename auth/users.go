@@ -330,7 +330,7 @@ func GetUserByToken(ctx context.Context, token string, store stores.Store) (User
 	}
 
 	curUser := NewUser(user.UUID, pRoles, user.Name, user.FirstName,
-		user.LastName, user.Organization, user.Description, user.Token, user.Email,
+		user.LastName, user.Organization, user.Description, token, user.Email,
 		user.ServiceRoles, user.Component, user.ComponentProject, user.CreatedOn.UTC(), user.ModifiedOn.UTC(), usernameC)
 
 	result = curUser
@@ -350,10 +350,9 @@ func FindUsers(ctx context.Context, projectUUID string, uuid string, name string
 
 		// Get Username from user uuid
 		serviceRoles := []string{}
-		token := ""
 		usernameC := ""
 
-		// if call made by priviledged user (superuser), show service roles, token and user creator info
+		// if call made by priviledged user (superuser), show service roles and user creator info
 		if priviledged {
 			if item.CreatedBy != "" {
 				usr, err := store.QueryUsers(ctx, "", item.CreatedBy, "")
@@ -362,7 +361,6 @@ func FindUsers(ctx context.Context, projectUUID string, uuid string, name string
 
 				}
 			}
-			token = item.Token
 			serviceRoles = item.ServiceRoles
 		}
 
@@ -398,7 +396,7 @@ func FindUsers(ctx context.Context, projectUUID string, uuid string, name string
 		}
 
 		curUser := NewUser(item.UUID, pRoles, item.Name, item.FirstName, item.LastName,
-			item.Organization, item.Description, token, item.Email, serviceRoles, item.Component, item.ComponentProject,
+			item.Organization, item.Description, "", item.Email, serviceRoles, item.Component, item.ComponentProject,
 			item.CreatedOn.UTC(), item.ModifiedOn.UTC(), usernameC)
 
 		result.List = append(result.List, curUser)
@@ -443,9 +441,8 @@ func PaginatedFindUsers(ctx context.Context, pageToken string, pageSize int64, p
 
 		// Get Username from user uuid
 		serviceRoles := []string{}
-		token := ""
 		usernameC := ""
-		// if call made by priviledged user (superuser), show service roles, token and user creator info
+		// if call made by priviledged user (superuser), show service roles and user creator info
 		if privileged {
 			if item.CreatedBy != "" {
 				usr, err := store.QueryUsers(ctx, "", item.CreatedBy, "")
@@ -454,7 +451,6 @@ func PaginatedFindUsers(ctx context.Context, pageToken string, pageSize int64, p
 
 				}
 			}
-			token = item.Token
 			serviceRoles = item.ServiceRoles
 		}
 
@@ -487,7 +483,7 @@ func PaginatedFindUsers(ctx context.Context, pageToken string, pageSize int64, p
 		}
 
 		curUser := NewUser(item.UUID, pRoles, item.Name, item.FirstName, item.LastName,
-			item.Organization, item.Description, token, item.Email, serviceRoles, item.Component, item.ComponentProject,
+			item.Organization, item.Description, "", item.Email, serviceRoles, item.Component, item.ComponentProject,
 			item.CreatedOn.UTC(), item.ModifiedOn.UTC(), usernameC)
 
 		result.Users = append(result.Users, curUser)
@@ -592,7 +588,7 @@ func GetUserByUUID(ctx context.Context, uuid string, store stores.Store) (User, 
 	}
 
 	curUser := NewUser(user.UUID, pRoles, user.Name, user.FirstName,
-		user.LastName, user.Organization, user.Description, user.Token, user.Email,
+		user.LastName, user.Organization, user.Description, "", user.Email,
 		user.ServiceRoles, user.Component, user.ComponentProject, user.CreatedOn.UTC(), user.ModifiedOn.UTC(), usernameC)
 
 	result = curUser
