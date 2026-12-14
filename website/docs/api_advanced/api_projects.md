@@ -269,7 +269,6 @@ Success Response
         }
       ],
       "name": "Test",
-      "token": "S3CR3T",
       "email": "Test@test.com",
       "service_roles": [],
       "created_on": "2009-11-10T23:00:00Z",
@@ -284,7 +283,7 @@ Success Response
 ### Unprivileged mode (non service_admin user)
 
 When a user is project_admin instead of service_admin and lists a project's users the results
-returned remove user information such as `token`, `service_roles` and `created_by` For example:
+returned remove user information such as `service_roles` and `created_by`. For example:
 
 ```json
 {
@@ -303,7 +302,6 @@ returned remove user information such as `token`, `service_roles` and `created_b
         }
       ],
       "name": "Test",
-      "token": "",
       "email": "Test@test.com",
       "service_roles": [],
       "created_on": "2009-11-10T23:00:00Z",
@@ -348,7 +346,6 @@ Success Response
         }
       ],
       "name": "Test",
-      "token": "S3CR3T",
       "email": "Test@test.com",
       "service_roles": [],
       "created_on": "2009-11-10T23:00:00Z",
@@ -467,7 +464,6 @@ Success Response
     }
   ],
   "name": "NewUSer",
-  "token": "S3CR3T",
   "email": "email@test.com",
   "service_roles": [],
   "created_on": "2009-11-10T23:00:00Z",
@@ -529,7 +525,6 @@ Success Response
     }
   ],
   "name": "NewUSer",
-  "token": "S3CR3T",
   "email": "email@test.com",
   "service_roles": [],
   "created_on": "2009-11-10T23:00:00Z",

@@ -486,7 +486,7 @@ func (suite *MongoStoreIntegrationTestSuite) initDB() {
 		UUID:         "uuid0",
 		Projects:     qRole,
 		Name:         "Test",
-		Token:        "S3CR3T",
+		TokenV2:      HashToken("S3CR3T"),
 		Email:        "Test@test.com",
 		ServiceRoles: []string{},
 		CreatedOn:    created,
@@ -509,7 +509,7 @@ func (suite *MongoStoreIntegrationTestSuite) initDB() {
 		LastName:     "LastA",
 		Organization: "OrgA",
 		Description:  "DescA",
-		Token:        "S3CR3T1",
+		TokenV2:      HashToken("S3CR3T1"),
 		Email:        "foo-email",
 		ServiceRoles: []string{},
 		CreatedOn:    created,
@@ -520,7 +520,7 @@ func (suite *MongoStoreIntegrationTestSuite) initDB() {
 		UUID:         "uuid2",
 		Projects:     qRole,
 		Name:         "UserB",
-		Token:        "S3CR3T2",
+		TokenV2:      HashToken("S3CR3T2"),
 		Email:        "foo-email",
 		ServiceRoles: []string{},
 		CreatedOn:    created,
@@ -532,7 +532,7 @@ func (suite *MongoStoreIntegrationTestSuite) initDB() {
 		UUID:         "uuid3",
 		Projects:     qRoleConsumerPub,
 		Name:         "UserX",
-		Token:        "S3CR3T3",
+		TokenV2:      HashToken("S3CR3T3"),
 		Email:        "foo-email",
 		ServiceRoles: []string{},
 		CreatedOn:    created,
@@ -544,7 +544,7 @@ func (suite *MongoStoreIntegrationTestSuite) initDB() {
 		UUID:         "uuid4",
 		Projects:     qRoleConsumerPub,
 		Name:         "UserZ",
-		Token:        "S3CR3T4",
+		TokenV2:      HashToken("S3CR3T4"),
 		Email:        "foo-email",
 		ServiceRoles: []string{},
 		CreatedOn:    created,
@@ -556,7 +556,7 @@ func (suite *MongoStoreIntegrationTestSuite) initDB() {
 		UUID:         "same_uuid",
 		Projects:     qRoleConsumerPub,
 		Name:         "UserSame1",
-		Token:        "S3CR3T41",
+		TokenV2:      HashToken("S3CR3T41"),
 		Email:        "foo-email",
 		ServiceRoles: []string{},
 		CreatedOn:    created,
@@ -568,7 +568,7 @@ func (suite *MongoStoreIntegrationTestSuite) initDB() {
 		UUID:         "same_uuid",
 		Projects:     qRoleConsumerPub,
 		Name:         "UserSame2",
-		Token:        "S3CR3T42",
+		TokenV2:      HashToken("S3CR3T42"),
 		Email:        "foo-email",
 		ServiceRoles: []string{},
 		CreatedOn:    created,
@@ -580,7 +580,7 @@ func (suite *MongoStoreIntegrationTestSuite) initDB() {
 		UUID:         "uuid7",
 		Projects:     []QProjectRoles{},
 		Name:         "push_worker_0",
-		Token:        "push_token",
+		TokenV2:      HashToken("push_token"),
 		Email:        "foo-email",
 		ServiceRoles: []string{"push_worker"},
 		CreatedOn:    created,
@@ -591,17 +591,12 @@ func (suite *MongoStoreIntegrationTestSuite) initDB() {
 		UUID:         "uuid8",
 		Projects:     qRoleB,
 		Name:         "UserZ",
-		Token:        "S3CR3T1",
+		TokenV2:      HashToken("S3CR3T1"),
 		Email:        "foo-email",
 		ServiceRoles: []string{},
 		CreatedOn:    created,
 		ModifiedOn:   modified,
 	})
-
-	for i := range suite.UserList {
-		// token_v2 migration: seed the hashed field and let InsertUser persist it.
-		suite.UserList[i].TokenV2 = HashToken(suite.UserList[i].Token)
-	}
 
 	for _, qUser := range suite.UserList {
 		err := suite.store.InsertUser(suite.ctx, qUser.UUID, qUser.Projects, qUser.Name, qUser.FirstName, qUser.LastName,
@@ -1071,9 +1066,29 @@ func (suite *MongoStoreIntegrationTestSuite) TestGetUserFromToken() {
 
 	// Empty token must short-circuit before hitting the DB and surface
 	// DocNotFound rather than accidentally matching a document whose
-	// token / token_v2 field is missing or empty.
+	// token_v2 field is missing or empty.
 	_, err := suite.store.GetUserFromToken(suite.ctx, "")
 	suite.Equal(DocNotFound{}, err)
+}
+
+func (suite *MongoStoreIntegrationTestSuite) TestGetUserFromToken_LegacyPlaintextRejected() {
+	// A record carrying only the legacy plaintext `token` field must not
+	// authenticate: lookups go through token_v2 exclusively.
+	users := suite.store.(*MongoStoreWithOfficialDriver).usersCollection
+	_, err := users.InsertOne(suite.ctx, bson.M{
+		"uuid":  "legacy_only_uuid",
+		"name":  "legacy-only",
+		"token": "LEGACY-PLAINTEXT",
+	})
+	suite.Require().NoError(err)
+	defer users.DeleteOne(suite.ctx, bson.M{"uuid": "legacy_only_uuid"})
+
+	_, err = suite.store.GetUserFromToken(suite.ctx, "LEGACY-PLAINTEXT")
+	suite.Equal(DocNotFound{}, err)
+
+	roles, uname := suite.store.GetUserRoles(suite.ctx, "argo_uuid", "LEGACY-PLAINTEXT")
+	suite.Equal([]string{}, roles)
+	suite.Empty(uname)
 }
 
 func (suite *MongoStoreIntegrationTestSuite) TestGetUserRoles_EmptyToken() {

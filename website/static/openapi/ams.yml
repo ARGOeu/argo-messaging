@@ -2916,6 +2916,12 @@ definitions:
           $ref: '#/definitions/ProjectRoles'
       token:
         type: string
+        description: |
+          Plaintext auth token. Tokens are stored hashed and cannot be retrieved later,
+          so this field is present only in responses of calls that generate a token
+          (user/member creation, registration acceptance, token refresh) or that receive
+          it as input (users:byToken, users/profile). It is omitted from all list, get
+          and update responses.
       email:
         type: string
       service_roles:

@@ -767,7 +767,6 @@ func (suite *UsersHandlersTestSuite) TestUserListByUUID() {
       }
    ],
    "name": "UserZ",
-   "token": "S3CR3T4",
    "email": "foo-email",
    "service_roles": [],
    "created_on": "2009-11-10T23:00:00Z",
@@ -882,7 +881,6 @@ func (suite *UsersHandlersTestSuite) TestUserListOne() {
    "last_name": "LastA",
    "organization": "OrgA",
    "description": "DescA",
-   "token": "S3CR3T1",
    "email": "foo-email",
    "service_roles": [],
    "created_on": "2009-11-10T23:00:00Z",
@@ -927,7 +925,6 @@ func (suite *UsersHandlersTestSuite) TestUserListAll() {
             }
          ],
          "name": "UserZ",
-         "token": "S3CR3T1",
          "email": "foo-email",
          "service_roles": [],
          "created_on": "2009-11-10T23:00:00Z",
@@ -936,7 +933,6 @@ func (suite *UsersHandlersTestSuite) TestUserListAll() {
       {
          "uuid": "uuid7",
          "name": "push_worker_0",
-         "token": "push_token",
          "email": "foo-email",
          "service_roles": [
             "push_worker"
@@ -958,7 +954,6 @@ func (suite *UsersHandlersTestSuite) TestUserListAll() {
             }
          ],
          "name": "UserSame2",
-         "token": "S3CR3T42",
          "email": "foo-email",
          "service_roles": [],
          "created_on": "2009-11-10T23:00:00Z",
@@ -979,7 +974,6 @@ func (suite *UsersHandlersTestSuite) TestUserListAll() {
             }
          ],
          "name": "UserSame1",
-         "token": "S3CR3T41",
          "email": "foo-email",
          "service_roles": [],
          "created_on": "2009-11-10T23:00:00Z",
@@ -1005,7 +999,6 @@ func (suite *UsersHandlersTestSuite) TestUserListAll() {
             }
          ],
          "name": "UserZ",
-         "token": "S3CR3T4",
          "email": "foo-email",
          "service_roles": [],
          "created_on": "2009-11-10T23:00:00Z",
@@ -1030,7 +1023,6 @@ func (suite *UsersHandlersTestSuite) TestUserListAll() {
             }
          ],
          "name": "UserX",
-         "token": "S3CR3T3",
          "email": "foo-email",
          "service_roles": [],
          "created_on": "2009-11-10T23:00:00Z",
@@ -1058,7 +1050,6 @@ func (suite *UsersHandlersTestSuite) TestUserListAll() {
             }
          ],
          "name": "UserB",
-         "token": "S3CR3T2",
          "email": "foo-email",
          "service_roles": [],
          "created_on": "2009-11-10T23:00:00Z",
@@ -1090,7 +1081,6 @@ func (suite *UsersHandlersTestSuite) TestUserListAll() {
          "last_name": "LastA",
          "organization": "OrgA",
          "description": "DescA",
-         "token": "S3CR3T1",
          "email": "foo-email",
          "service_roles": [],
          "created_on": "2009-11-10T23:00:00Z",
@@ -1110,7 +1100,6 @@ func (suite *UsersHandlersTestSuite) TestUserListAll() {
             }
          ],
          "name": "Test",
-         "token": "S3CR3T",
          "email": "Test@test.com",
          "service_roles": [],
          "created_on": "2009-11-10T23:00:00Z",
@@ -1159,7 +1148,6 @@ func (suite *UsersHandlersTestSuite) TestUserListAllStartingPage() {
             }
          ],
          "name": "UserZ",
-         "token": "S3CR3T1",
          "email": "foo-email",
          "service_roles": [],
          "created_on": "2009-11-10T23:00:00Z",
@@ -1168,7 +1156,6 @@ func (suite *UsersHandlersTestSuite) TestUserListAllStartingPage() {
       {
          "uuid": "uuid7",
          "name": "push_worker_0",
-         "token": "push_token",
          "email": "foo-email",
          "service_roles": [
             "push_worker"
@@ -1219,7 +1206,6 @@ func (suite *UsersHandlersTestSuite) TestUserListAllProjectARGO() {
             }
          ],
          "name": "UserSame2",
-         "token": "S3CR3T42",
          "email": "foo-email",
          "service_roles": [],
          "created_on": "2009-11-10T23:00:00Z",
@@ -1240,7 +1226,6 @@ func (suite *UsersHandlersTestSuite) TestUserListAllProjectARGO() {
             }
          ],
          "name": "UserSame1",
-         "token": "S3CR3T41",
          "email": "foo-email",
          "service_roles": [],
          "created_on": "2009-11-10T23:00:00Z",
@@ -1266,7 +1251,6 @@ func (suite *UsersHandlersTestSuite) TestUserListAllProjectARGO() {
             }
          ],
          "name": "UserZ",
-         "token": "S3CR3T4",
          "email": "foo-email",
          "service_roles": [],
          "created_on": "2009-11-10T23:00:00Z",
@@ -1291,7 +1275,6 @@ func (suite *UsersHandlersTestSuite) TestUserListAllProjectARGO() {
             }
          ],
          "name": "UserX",
-         "token": "S3CR3T3",
          "email": "foo-email",
          "service_roles": [],
          "created_on": "2009-11-10T23:00:00Z",
@@ -1319,7 +1302,6 @@ func (suite *UsersHandlersTestSuite) TestUserListAllProjectARGO() {
             }
          ],
          "name": "UserB",
-         "token": "S3CR3T2",
          "email": "foo-email",
          "service_roles": [],
          "created_on": "2009-11-10T23:00:00Z",
@@ -1351,7 +1333,6 @@ func (suite *UsersHandlersTestSuite) TestUserListAllProjectARGO() {
          "last_name": "LastA",
          "organization": "OrgA",
          "description": "DescA",
-         "token": "S3CR3T1",
          "email": "foo-email",
          "service_roles": [],
          "created_on": "2009-11-10T23:00:00Z",
@@ -1371,7 +1352,6 @@ func (suite *UsersHandlersTestSuite) TestUserListAllProjectARGO() {
             }
          ],
          "name": "Test",
-         "token": "S3CR3T",
          "email": "Test@test.com",
          "service_roles": [],
          "created_on": "2009-11-10T23:00:00Z",
@@ -1420,7 +1400,6 @@ func (suite *UsersHandlersTestSuite) TestUserListAllProjectARGO2() {
             }
          ],
          "name": "UserZ",
-         "token": "S3CR3T1",
          "email": "foo-email",
          "service_roles": [],
          "created_on": "2009-11-10T23:00:00Z",
@@ -1488,7 +1467,6 @@ func (suite *UsersHandlersTestSuite) TestUserListAllStartingAtSecond() {
       {
          "uuid": "uuid7",
          "name": "push_worker_0",
-         "token": "push_token",
          "email": "foo-email",
          "service_roles": [
             "push_worker"
@@ -1510,7 +1488,6 @@ func (suite *UsersHandlersTestSuite) TestUserListAllStartingAtSecond() {
             }
          ],
          "name": "UserSame2",
-         "token": "S3CR3T42",
          "email": "foo-email",
          "service_roles": [],
          "created_on": "2009-11-10T23:00:00Z",
@@ -1548,7 +1525,6 @@ func (suite *UsersHandlersTestSuite) TestUserListAllStartingAtSecondNoUserDetail
       {
          "uuid": "uuid7",
          "name": "push_worker_0",
-         "token": "push_token",
          "email": "foo-email",
          "service_roles": [
             "push_worker"
@@ -1559,7 +1535,6 @@ func (suite *UsersHandlersTestSuite) TestUserListAllStartingAtSecondNoUserDetail
       {
          "uuid": "same_uuid",
          "name": "UserSame2",
-         "token": "S3CR3T42",
          "email": "foo-email",
          "service_roles": [],
          "created_on": "2009-11-10T23:00:00Z",
@@ -1643,7 +1618,6 @@ func (suite *UsersHandlersTestSuite) TestUserListAllIntermediatePage() {
             }
          ],
          "name": "UserZ",
-         "token": "S3CR3T4",
          "email": "foo-email",
          "service_roles": [],
          "created_on": "2009-11-10T23:00:00Z",
@@ -1668,7 +1642,6 @@ func (suite *UsersHandlersTestSuite) TestUserListAllIntermediatePage() {
             }
          ],
          "name": "UserX",
-         "token": "S3CR3T3",
          "email": "foo-email",
          "service_roles": [],
          "created_on": "2009-11-10T23:00:00Z",
